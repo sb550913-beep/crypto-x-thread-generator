@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f59e0b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <title>크립토 X 스레드 생성기</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #0d0d12;
+            --card: #16161f;
+            --card2: #1e1e2a;
+            --border: #2a2a3a;
+            --accent: #f7931a;
+            --accent2: #3b82f6;
+            --green: #22c55e;
+            --purple: #7c3aed;
+            --text: #e8e8f0;
+            --muted: #606090;
+            --radius: 12px;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 28px 16px;
+        }
+        .container { max-width: 940px; margin: 0 auto; }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), #e07000);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px rgba(247, 147, 26, 0.25);
+        }
+        .header-text h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+        .header-text p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .keys-wrapper { margin-bottom: 20px; }
+        .keys-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .keys-toggle:hover { border-color: var(--accent); }
+        .keys-toggle-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .keys-toggle-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .keys-toggle-badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .keys-toggle-badge.saved {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+        .keys-toggle-badge.missing {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+        .keys-toggle-arrow {
+            font-size: 14px;
+            color: var(--muted);
+            transition: transform 0.3s;
+        }
+        .keys-toggle-arrow.open { transform: rotate(180deg); }
+        .keys-dots {
+            display: flex;
+            gap: 5px;
+        }
+        .keys-dots .mini-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ef4444;
+            transition: background 0.3s;
+        }
+        .keys-dots .mini-dot.ok { background: var(--green); }
+        .keys-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        .keys-body.open {
+            max-height: 900px;
+            opacity: 1;
+        }
+        .keys-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding-top: 12px;
+        }
+        @media(max-width: 860px) { .keys-grid { grid-template-columns: 1fr 1fr; } }
+        @media(max-width: 480px) { .keys-grid { grid-template-columns: 1fr; } }
+        .rapid-card {
+            grid-column: 1/-1;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.06), rgba(245, 158, 11, 0.04));
+            border: 1px solid rgba(251, 191, 36, 0.35) !important;
+            border-radius: var(--radius);
+            padding: 14px 15px;
+            margin-top: 4px;
+        }
+        .rapid-card .key-label { color: #fbbf24 !important; }
+        .rapid-signup {
+            font-size: 10.5px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.6;
+        }
+        .rapid-signup a { color: #fbbf24; }
+        .key-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 15px;
+        }
+        .key-card.highlight { border-color: rgba(34, 197, 94, 0.35); }
+        .key-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 9px;
+            display: block;
+        }
+        .key-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .key-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+            flex-shrink: 0;
+            transition: background 0.3s;
+        }
+        .key-dot.ok { background: var(--green); }
+        .key-input {
+            flex: 1;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-family: monospace;
+            min-width: 0;
+            transition: border-color 0.2s;
+        }
+        .key-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .key-status {
+            font-size: 10.5px;
+            margin-top: 6px;
+            color: var(--muted);
+        }
+        .key-status a { color: #10b981; }
+        .section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 14px;
+        }
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 11px;
+        }
+        .url-row {
+            display: flex;
+            gap: 10px;
+        }
+        .url-input {
+            flex: 1;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 11px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .url-input:focus {
+            outline: none;
+            border-color: var(--accent2);
+        }
+        .btn-fetch {
+            padding: 11px 20px;
+            background: var(--accent2);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+        .btn-fetch:hover { opacity: 0.85; }
+        .btn-fetch:disabled { opacity: 0.4; cursor: not-allowed; }
+        .fetch-notice {
+            font-size: 12px;
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 7px;
+            display: none;
+        }
+        .fetch-notice.ok {
+            background: rgba(34, 197, 94, 0.1);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            display: block;
+        }
+        .fetch-notice.err {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            display: block;
+        }
+        .fetch-notice.loading {
+            background: rgba(59, 130, 246, 0.1);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            display: block;
+        }
+        .fetched-info {
+            margin-top: 14px;
+            display: none;
+        }
+        .fetched-info.show {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .fetched-thumb {
+            width: 100px;
+            height: 56px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .fetched-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        .fetched-channel {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        .btn-transcript {
+            margin-top: 10px;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+        .btn-transcript.show { display: inline-flex; }
+        .btn-transcript:hover { opacity: 0.85; }
+        .transcript-guide {
+            display: none;
+            margin-top: 12px;
+            background: rgba(124, 58, 237, 0.08);
+            border: 1px solid rgba(124, 58, 237, 0.25);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .transcript-guide.show { display: block; }
+        .transcript-guide .tg-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #c4b5fd;
+            margin-bottom: 10px;
+        }
+        .transcript-guide .tg-step {
+            font-size: 12px;
+            color: var(--text);
+            line-height: 1.8;
+            margin-bottom: 6px;
+            display: flex;
+            gap: 8px;
+        }
+        .transcript-guide .tg-num {
+            background: #7c3aed;
+            color: #fff;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .transcript-guide .tg-text { flex: 1; }
+        .transcript-guide .tg-text b { color: #c4b5fd; }
+        .transcript-guide .tg-btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .transcript-guide .tg-open {
+            padding: 7px 14px;
+            background: #7c3aed;
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .transcript-guide .tg-open:hover { opacity: 0.85; }
+        .paste-highlight {
+            animation: pasteGlow 1.5s ease-in-out 2;
+        }
+        @keyframes pasteGlow {
+            0%, 100% { border-color: var(--border); }
+            50% { border-color: #7c3aed; box-shadow: 0 0 12px rgba(124, 58, 237, 0.3); }
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        @media(max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 17px;
+        }
+        .card label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .card input, .card textarea {
+            width: 100%;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+        .card input:focus, .card textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .card .hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+        .full { grid-column: 1/-1; }
+        .auto-filled {
+            border-color: rgba(34, 197, 94, 0.5) !important;
+            background: rgba(34, 197, 94, 0.04) !important;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .badge-auto {
+            background: rgba(34, 197, 94, 0.2);
+            color: #86efac;
+        }
+        .badge-manual {
+            background: rgba(247, 147, 26, 0.18);
+            color: var(--accent);
+        }
+        .btn-generate {
+            width: 100%;
+            padding: 17px;
+            background: linear-gradient(135deg, var(--accent), #e06600);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: opacity 0.2s;
+            letter-spacing: -0.2px;
+            box-shadow: 0 4px 20px rgba(247, 147, 26, 0.22);
+        }
+        .btn-generate:hover { opacity: 0.9; }
+        .btn-generate:disabled { opacity: 0.45; cursor: not-allowed; }
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .status-bar {
+            padding: 12px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .status-bar.err {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            display: block;
+        }
+        .status-bar.info {
+            background: rgba(59, 130, 246, 0.12);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            display: block;
+        }
+        .output-section { display: none; }
+
+        /* 스레드 출력 스타일 */
+        .thread-container {
+            margin-bottom: 20px;
+        }
+        .thread-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .thread-header h2 {
+            font-size: 18px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .thread-count-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 700;
+            background: rgba(247, 147, 26, 0.18);
+            color: var(--accent);
+        }
+        .btn-copy-all {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--accent), #e07000);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+        .btn-copy-all:hover { opacity: 0.88; }
+        .btn-copy-all.copied { background: var(--green); }
+        .thread-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .thread-card::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: -10px;
+            width: 2px;
+            height: 10px;
+            background: var(--border);
+        }
+        .thread-card:first-child::before { display: none; }
+        .thread-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--card2);
+            border-bottom: 1px solid var(--border);
+        }
+        .thread-card-head .thread-num {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .thread-card-head .thread-label {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .label-hook {
+            background: rgba(239, 68, 68, 0.18);
+            color: #f87171;
+        }
+        .label-body {
+            background: rgba(59, 130, 246, 0.18);
+            color: #60a5fa;
+        }
+        .label-close {
+            background: rgba(34, 197, 94, 0.18);
+            color: #4ade80;
+        }
+        .thread-card-head .btn-copy-thread {
+            padding: 4px 12px;
+            background: var(--accent2);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .thread-card-head .btn-copy-thread:hover { background: #2563eb; }
+        .thread-card-head .btn-copy-thread.copied { background: var(--green); }
+        .thread-card-body {
+            padding: 16px 20px;
+            font-size: 14px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+        }
+        .thread-card-meta {
+            padding: 4px 20px 10px;
+            font-size: 11px;
+            color: var(--muted);
+            text-align: right;
+        }
+        .thread-connector {
+            width: 2px;
+            height: 16px;
+            background: linear-gradient(to bottom, var(--border), transparent);
+            margin: 0 auto;
+        }
+
+        .mode-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .mode-ai {
+            background: rgba(59, 130, 246, 0.18);
+            color: var(--accent2);
+        }
+        .mode-tpl {
+            background: rgba(247, 147, 26, 0.18);
+            color: var(--accent);
+        }
+
+        .refine-box {
+            padding: 16px 20px 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+        }
+        .refine-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .refine-row {
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+        .refine-input {
+            flex: 1;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: inherit;
+            resize: none;
+            min-height: 42px;
+            max-height: 120px;
+            line-height: 1.5;
+            transition: border-color 0.2s;
+        }
+        .refine-input:focus {
+            outline: none;
+            border-color: var(--accent2);
+        }
+        .refine-input::placeholder { color: var(--muted); }
+        .btn-refine {
+            padding: 9px 18px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-refine:hover { opacity: 0.88; }
+        .btn-refine:disabled { opacity: 0.4; cursor: not-allowed; }
+        .refine-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            display: none;
+        }
+
+        .img-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+        .img-card .output-head {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(79, 70, 229, 0.15));
+        }
+        .output-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            background: var(--card2);
+        }
+        .output-head h3 {
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .no-key-hint {
+            padding: 18px 20px;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.7;
+        }
+        .img-gen-area {
+            padding: 16px 20px 22px;
+            display: none;
+        }
+        .btn-img-gen {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--purple), #4338ca);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+        .btn-img-gen:hover { opacity: 0.88; }
+        .btn-img-gen:disabled { opacity: 0.4; cursor: not-allowed; }
+        .img-loading {
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            display: none;
+        }
+        .img-loading .img-spin {
+            width: 34px;
+            height: 34px;
+            border: 3px solid rgba(124, 58, 237, 0.25);
+            border-top-color: var(--purple);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 14px;
+        }
+        .img-result {
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .img-result img {
+            width: 100%;
+            max-width: 580px;
+            border-radius: 12px;
+            display: block;
+        }
+        .img-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn-dl {
+            padding: 9px 22px;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-x {
+            padding: 9px 22px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-x svg {
+            width: 14px;
+            height: 14px;
+            fill: #fff;
+        }
+        .model-tag {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .x-guide {
+            display: none;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius);
+            padding: 18px 22px;
+            margin-bottom: 16px;
+        }
+        .x-guide.show { display: block; }
+        .x-guide h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .x-guide p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+        .x-guide-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .btn-x-open {
+            padding: 10px 22px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-x-open:hover { background: #111; }
+        .btn-x-open svg {
+            width: 16px;
+            height: 16px;
+            fill: #fff;
+        }
+        .x-toast {
+            font-size: 12px;
+            color: var(--green);
+            font-weight: 600;
+            display: none;
+        }
+
+        .progress-steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .progress-step {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            background: var(--card);
+            transition: all 0.3s;
+        }
+        .progress-step.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(247, 147, 26, 0.1);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        .progress-step.done {
+            border-color: var(--green);
+            color: var(--green);
+            background: rgba(34, 197, 94, 0.1);
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">₿</div>
+        <div class="header-text">
+            <h1>포스트 생성기 v2</h1>
+            <p>YouTube 영상 → X 스레드(타래) 3~5개 + 지브리 스타일 이미지</p>
+        </div>
+    </div>
+
+    <!-- API 키 섹션 -->
+    <div class="keys-wrapper">
+        <div class="keys-toggle" onclick="toggleKeys()">
+            <div class="keys-toggle-left">
+                <span class="keys-toggle-label">🔑 API 키 설정</span>
+                <div class="keys-dots">
+                    <div id="miniYt" class="mini-dot"></div>
+                    <div id="miniOai" class="mini-dot"></div>
+                    <div id="miniGo" class="mini-dot"></div>
+                    <div id="miniRapid" class="mini-dot"></div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+                <span id="keysBadge" class="keys-toggle-badge missing">API 키를 입력하세요</span>
+                <span id="keysArrow" class="keys-toggle-arrow">▼</span>
+            </div>
+        </div>
+        <div id="keysBody" class="keys-body">
+            <div class="keys-grid">
+                <div class="key-card">
+                    <span class="key-label">YouTube Data API Key</span>
+                    <div class="key-row">
+                        <div id="ytDot" class="key-dot"></div>
+                        <input id="ytApiKey" type="password" class="key-input" placeholder="AIza..." onchange="checkYtKey()">
+                    </div>
+                    <div id="ytStatus" class="key-status"></div>
+                </div>
+                <div class="key-card">
+                    <span class="key-label">OpenAI API Key (GPT-4o + DALL-E)</span>
+                    <div class="key-row">
+                        <div id="oaiDot" class="key-dot"></div>
+                        <input id="openaiApiKey" type="password" class="key-input" placeholder="sk-..." onchange="checkOaiKey()">
+                    </div>
+                    <div id="oaiStatus" class="key-status"></div>
+                </div>
+                <div class="key-card">
+                    <span class="key-label">Google AI Studio Key (지브리 최적)</span>
+                    <div class="key-row">
+                        <div id="goDot" class="key-dot"></div>
+                        <input id="googleApiKey" type="password" class="key-input" placeholder="AIza..." onchange="checkGoKey()">
+                    </div>
+                    <div id="goStatus" class="key-status"></div>
+                </div>
+                <div class="rapid-card">
+                    <div class="key-row">
+                        <div id="rapidDot" class="key-dot"></div>
+                        <input id="rapidApiKey" type="password" class="key-input" placeholder="RapidAPI Key" onchange="checkRapidKey()">
+                    </div>
+                    <span class="key-label">🚀 RapidAPI Key — 유튜브 대본 자동 추출 (모바일 포함)</span>
+                    <div id="rapidStatus" class="key-status"></div>
+                    <div class="rapid-signup">
+                        ① <a href="https://rapidapi.com/auth/sign-up" target="_blank">RapidAPI 무료 가입</a> →
+                        ② <a href="https://rapidapi.com/nextapi01/api/youtube-transcriptor" target="_blank">YouTube Transcript API14</a>
+                        → Subscribe (Free) → ③ "X-RapidAPI-Key" 복사 → 여기 붙여넣기
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- YouTube URL 섹션 -->
+    <div class="section">
+        <span class="section-label">YouTube 영상 URL</span>
+        <div class="url-row">
+            <input id="ytUrl" type="text" class="url-input" placeholder="https://www.youtube.com/watch?v=...">
+            <button id="fetchBtn" class="btn-fetch" onclick="fetchVideo()">
+                <span id="fetchIcon">🔍</span>
+                <span id="fetchTxt">정보 가져오기</span>
+            </button>
+        </div>
+        <div id="fetchNotice" class="fetch-notice"></div>
+        <div id="fetchedInfo" class="fetched-info">
+            <img id="fetchThumb" class="fetched-thumb" src="" alt="">
+            <div>
+                <div id="fetchTitle" class="fetched-title"></div>
+                <div id="fetchChannel" class="fetched-channel"></div>
+            </div>
+        </div>
+        <button id="transcriptBtn" class="btn-transcript"></button>
+        <div id="transcriptGuide" class="transcript-guide">
+            <div class="tg-title">유튜브 대본 복사하는 법 (30초)</div>
+            <div class="tg-step"><span class="tg-num">1</span><span class="tg-text">아래 버튼으로 <b>유튜브 영상 페이지</b>를 엽니다</span></div>
+            <div class="tg-step"><span class="tg-num">2</span><span class="tg-text">영상 제목 아래 <b>...더보기</b> 클릭</span></div>
+            <div class="tg-step"><span class="tg-num">3</span><span class="tg-text"><b>스크립트 표시</b> 클릭 (자막이 쭉 나옵니다)</span></div>
+            <div class="tg-step"><span class="tg-num">4</span><span class="tg-text">스크립트 영역 클릭 → <b>Ctrl+A</b> (전체선택) → <b>Ctrl+C</b> (복사)</span></div>
+            <div class="tg-step"><span class="tg-num">5</span><span class="tg-text">이 페이지로 돌아와서 아래 <b>스크립트 칸</b>에 <b>Ctrl+V</b> (붙여넣기)</span></div>
+            <div class="tg-btn-row">
+                <button class="tg-open" onclick="openYouTubeForTranscript()">유튜브 영상 열기</button>
+                <button class="tg-open" style="background:#3b82f6" onclick="focusScriptBox()">스크립트 칸으로 이동</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 폼 섹션 -->
+    <div class="form-grid">
+        <div class="card">
+            <label>영상 제목 <span id="titleBadge" class="badge badge-auto" style="display:none">자동</span></label>
+            <input id="titleInput" type="text" placeholder="제목 입력">
+        </div>
+        <div class="card">
+            <label>날짜 / 요일</label>
+            <input id="dateInput" type="text" placeholder="3/25(화)">
+        </div>
+    </div>
+
+    <div class="card full">
+        <label>
+            영상 스크립트 / 설명
+            <span id="descBadge" class="badge badge-auto" style="display:none">자동입력</span>
+            <span id="descManualBadge" class="badge badge-manual" style="display:none">수동 입력</span>
+        </label>
+        <textarea id="descInput" placeholder="💡 대본이 많을수록 수치·기관명·사례가 풍부한 전문가 글이 생성됩니다" style="min-height:140px"></textarea>
+    </div>
+
+    <div class="card full">
+        <label>추가 메모 (선택)</label>
+        <textarea id="extraNotes" placeholder="추가로 전달하고 싶은 내용" style="min-height:80px"></textarea>
+    </div>
+
+    <!-- 생성 버튼 -->
+    <button id="generateBtn" class="btn-generate" onclick="generate()">
+        <span id="spinner" class="spinner"></span>
+        <span id="btnTxt">🧵 스레드 + 지브리 이미지 생성하기</span>
+    </button>
+
+    <!-- 진행 단계 표시 -->
+    <div id="progressSteps" class="progress-steps" style="display:none">
+        <span id="step1" class="progress-step">① 롱폼 분석 생성</span>
+        <span id="step2" class="progress-step">② 스레드 분할</span>
+        <span id="step3" class="progress-step">③ 이미지 생성</span>
+    </div>
+
+    <div id="statusBar" class="status-bar"></div>
+
+    <!-- 출력 섹션 -->
+    <div id="outputSection" class="output-section">
+        <!-- 스레드 출력 -->
+        <div id="threadContainer" class="thread-container"></div>
+
+        <!-- 수정 요청 -->
+        <div id="refineBox" class="refine-box" style="display:none">
+            <span class="refine-label">✏️ 스레드 수정 요청</span>
+            <div class="refine-row">
+                <textarea id="refineInput" class="refine-input" placeholder="더 짧게 / 더 깊게 분석 / 톤 변경 / 스레드 개수 변경 등..." style="max-height:100px"></textarea>
+                <button id="refineBtn" class="btn-refine" onclick="refinePost()">
+                    <span id="refineSpinner" class="refine-spinner"></span>
+                    <span id="refineBtnTxt">재작성</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 이미지 -->
+        <div class="img-card">
+            <div class="output-head">
+                <h3>🎨 지브리 스타일 이미지 — 9개월 아기 & 아빠</h3>
+            </div>
+            <div id="noKeyHint" class="no-key-hint">
+                Google AI Studio 키(무료)를 입력하면 <strong>Gemini Image</strong>로 지브리 스타일 이미지가 자동 생성됩니다.<br>
+                또는 OpenAI 키 → DALL-E 3 사용 가능
+            </div>
+            <div id="imgGenArea" class="img-gen-area">
+                <button id="imgGenBtn" class="btn-img-gen" onclick="generateImage()">
+                    <span id="imgSpinner" style="display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.75s linear infinite"></span>
+                    <span id="imgBtnTxt">🖼 이미지 생성하기</span>
+                </button>
+            </div>
+            <div id="imgLoading" class="img-loading">
+                <div class="img-spin"></div>
+                <div>지브리 스타일 이미지를 그리는 중... (약 15~30초)</div>
+            </div>
+            <div id="imgResult" class="img-result">
+                <img id="generatedImg" src="" alt="Generated Ghibli Image">
+                <div class="img-actions">
+                    <a id="downloadBtn" class="btn-dl" download>⬇ 이미지 저장</a>
+                    <button class="btn-x" onclick="postToX()">
+                        <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.514l-5.106-6.694L2.896 21.75H.588l7.753-8.835L.461 2.25h6.679l4.632 6.129L18.244 2.25zM17.15 19.75h1.832L5.864 4.129H3.914L17.15 19.75z"/></svg>
+                        X에 올리기
+                    </button>
+                </div>
+                <div id="modelTag" class="model-tag"></div>
+            </div>
+        </div>
+
+        <!-- X 포스팅 가이드 -->
+        <div id="xGuide" class="x-guide">
+            <h3>📋 X 스레드 포스팅 준비 완료</h3>
+            <p>① <strong>전체 복사</strong> 버튼으로 모든 스레드를 복사합니다<br>
+               ② <strong>1번 글</strong>을 먼저 게시 → 나머지는 <strong>답글(타래)</strong>로 빠르게 올립니다<br>
+               ③ 1번 글에 이미지를 첨부하세요</p>
+            <div class="x-guide-actions">
+                <button class="btn-x-open" onclick="openXWindow()">
+                    <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.514l-5.106-6.694L2.896 21.75H.588l7.753-8.835L.461 2.25h6.679l4.632 6.129L18.244 2.25zM17.15 19.75h1.832L5.864 4.129H3.914L17.15 19.75z"/></svg>
+                    X 작성창 열기
+                </button>
+                <span id="xToast" class="x-toast"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const DAYS = ['일','월','화','수','목','금','토'];
+let keysOpen = false;
+
+function toggleKeys() {
+    keysOpen = !keysOpen;
+    document.getElementById('keysBody').classList.toggle('open', keysOpen);
+    document.getElementById('keysArrow').classList.toggle('open', keysOpen);
+}
+
+function updateKeysBadge() {
+    const ids = ['ytApiKey','openaiApiKey','googleApiKey','rapidApiKey'];
+    const miniIds = ['miniYt','miniOai','miniGo','miniRapid'];
+    let saved = 0;
+    ids.forEach((id, i) => {
+        const v = document.getElementById(id).value.trim();
+        const ok = v.length > 20;
+        if (ok) saved++;
+        const mini = document.getElementById(miniIds[i]);
+        if (mini) mini.className = 'mini-dot' + (ok ? ' ok' : '');
+    });
+    const badge = document.getElementById('keysBadge');
+    if (saved === 0) {
+        badge.textContent = 'API 키를 입력하세요';
+        badge.className = 'keys-toggle-badge missing';
+    } else {
+        badge.textContent = `${saved}개 저장됨 ✓`;
+        badge.className = 'keys-toggle-badge saved';
+    }
+    return saved;
+}
+
+function checkYtKey() {
+    const k = document.getElementById('ytApiKey').value.trim();
+    const ok = k.startsWith('AIza') && k.length > 20;
+    setDot('ytDot', ok);
+    document.getElementById('ytStatus').textContent = ok ? '✓ 활성화 — 제목 + 영상 설명 자동 가져오기' : '미입력 — 제목만 자동, 설명은 수동 입력';
+    document.getElementById('ytStatus').style.color = ok ? 'var(--green)' : 'var(--muted)';
+    if (ok) localStorage.setItem('ytApiKey', k);
+    updateKeysBadge();
+}
+
+function checkOaiKey() {
+    const k = document.getElementById('openaiApiKey').value.trim();
+    const ok = k.startsWith('sk-') && k.length > 20;
+    setDot('oaiDot', ok);
+    document.getElementById('oaiStatus').textContent = ok ? '✓ 활성화 — GPT-4o 스레드 생성 + DALL-E 3 이미지' : '미입력 — 템플릿 모드로 생성';
+    document.getElementById('oaiStatus').style.color = ok ? 'var(--green)' : 'var(--muted)';
+    if (ok) localStorage.setItem('openaiApiKey', k);
+    updateImgUI();
+    updateKeysBadge();
+}
+
+function checkGoKey() {
+    const k = document.getElementById('googleApiKey').value.trim();
+    const ok = k.startsWith('AIza') && k.length > 20;
+    setDot('goDot', ok);
+    document.getElementById('goStatus').innerHTML = ok ? '✓ <strong style="color:#10b981">Gemini Image 활성화</strong>' : '미입력 — <a href="https://aistudio.google.com/apikey" target="_blank">무료 키 발급</a>';
+    document.getElementById('goStatus').style.color = ok ? '#10b981' : 'var(--muted)';
+    if (ok) localStorage.setItem('googleApiKey', k);
+    updateImgUI();
+    updateKeysBadge();
+}
+
+function checkRapidKey() {
+    const k = document.getElementById('rapidApiKey').value.trim();
+    const ok = k.length > 20;
+    setDot('rapidDot', ok);
+    document.getElementById('rapidStatus').innerHTML = ok ? '✓ <strong style="color:#fbbf24">유튜브 대본 자동 추출 활성화</strong>' : '미입력 — <a href="https://rapidapi.com/nextapi01/api/youtube-transcriptor" target="_blank" style="color:#fbbf24">무료 가입 후 키 발급 (월 500회)</a>';
+    document.getElementById('rapidStatus').style.color = ok ? '#fbbf24' : 'var(--muted)';
+    if (ok) localStorage.setItem('rapidApiKey', k);
+    const btn = document.getElementById('transcriptBtn');
+    if (btn) {
+        btn.textContent = ok ? '⚡ 대본 자동 추출' : '📋 대본 가져오기';
+        btn.onclick = ok ? fetchTranscriptAuto : toggleTranscriptGuide;
+    }
+    updateKeysBadge();
+}
+
+function setDot(id, ok) {
+    document.getElementById(id).className = 'key-dot' + (ok ? ' ok' : '');
+}
+
+function updateImgUI() {
+    const goOk = document.getElementById('googleApiKey').value.trim().length > 20;
+    const oaOk = document.getElementById('openaiApiKey').value.trim().startsWith('sk-');
+    const has = goOk || oaOk;
+    document.getElementById('noKeyHint').style.display = has ? 'none' : 'block';
+    document.getElementById('imgGenArea').style.display = has ? 'block' : 'none';
+    const lbl = goOk && oaOk ? 'Gemini → DALL-E 자동 폴백' : goOk ? 'Gemini Image' : 'DALL-E 3';
+    document.getElementById('imgBtnTxt').textContent = `🖼 ${lbl} — 이미지 생성하기`;
+    document.getElementById('btnTxt').textContent = has ? '🧵 스레드 + 지브리 이미지 생성하기' : '🧵 스레드 생성하기';
+}
+
+// [YouTube 정보 추출]
+function extractVid(url) {
+    const pats = [
+        /(?:youtube\.com\/watch\?v=)([^&\n?#]+)/,
+        /(?:youtu\.be\/)([^&\n?#]+)/,
+        /(?:youtube\.com\/shorts\/)([^&\n?#]+)/,
+        /(?:youtube\.com\/embed\/)([^&\n?#]+)/,
+    ];
+    for (const p of pats) {
+        const m = url.match(p);
+        if (m) return m[1];
+    }
+    return null;
+}
+
+function fetchJsonp(url) {
+    return new Promise((resolve, reject) => {
+        const cb = 'yt_cb_' + Date.now();
+        const el = document.createElement('script');
+        const t = setTimeout(() => { cleanup(); reject(new Error('시간 초과')); }, 8000);
+        function cleanup() { clearTimeout(t); delete window[cb]; el.parentNode?.removeChild(el); }
+        window[cb] = d => { cleanup(); resolve(d); };
+        el.onerror = () => { cleanup(); reject(new Error('스크립트 로드 실패')); };
+        el.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+        document.head.appendChild(el);
+    });
+}
+
+async function fetchVideo() {
+    const url = document.getElementById('ytUrl').value.trim();
+    if (!url) return;
+    const vid = extractVid(url);
+    if (!vid) { showNotice('YouTube URL을 올바르게 입력해 주세요.', 'err'); return; }
+    const btn = document.getElementById('fetchBtn');
+    btn.disabled = true;
+    document.getElementById('fetchIcon').textContent = '⏳';
+    document.getElementById('fetchTxt').textContent = '가져오는 중...';
+    showNotice('영상 정보를 가져오는 중입니다...', 'loading');
+    try {
+        const ytKey = document.getElementById('ytApiKey').value.trim();
+        if (ytKey.startsWith('AIza') && ytKey.length > 20) {
+            try {
+                const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?id=${vid}&part=snippet&key=${ytKey}`);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.items?.length) {
+                        const s = d.items[0].snippet;
+                        fill(s.title, s.description, s.channelTitle, s.thumbnails?.medium?.url || s.thumbnails?.default?.url || '', true);
+                        showNotice('✅ 제목 + 영상 설명 자동 가져오기 완료', 'ok');
+                        return;
+                    }
+                }
+            } catch(e) { console.warn('YouTube API 실패:', e); }
+        }
+        try {
+            const d = await fetchJsonp(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${vid}&format=json`);
+            fill(d.title || '', '', d.author_name || '', `https://img.youtube.com/vi/${vid}/mqdefault.jpg`, false);
+            showNotice('✅ 제목 자동 가져오기 완료. 스크립트는 YouTube에서 복사해 붙여넣으세요.', 'ok');
+            return;
+        } catch(e) { console.warn('oEmbed 실패:', e); }
+        try {
+            const r = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${vid}`);
+            const d = await r.json();
+            if (!d.error) {
+                fill(d.title || '', '', d.author_name || '', `https://img.youtube.com/vi/${vid}/mqdefault.jpg`, false);
+                showNotice('✅ 제목 자동 가져오기 완료.', 'ok');
+                return;
+            }
+        } catch(e) { console.warn('noembed 실패:', e); }
+        fill('', '', '', `https://img.youtube.com/vi/${vid}/mqdefault.jpg`, false);
+        showNotice('⚠️ 제목 가져오기 실패 — 직접 입력해 주세요.', 'err');
+    } catch(e) {
+        showNotice('❌ ' + e.message, 'err');
+    } finally {
+        btn.disabled = false;
+        document.getElementById('fetchIcon').textContent = '🔍';
+        document.getElementById('fetchTxt').textContent = '정보 가져오기';
+    }
+}
+
+function fill(title, desc, ch, thumb, hasDesc) {
+    const tEl = document.getElementById('titleInput');
+    tEl.value = title;
+    tEl.classList.add('auto-filled');
+    document.getElementById('titleBadge').style.display = 'inline';
+    if (hasDesc && desc) {
+        const dEl = document.getElementById('descInput');
+        dEl.value = desc;
+        dEl.classList.add('auto-filled');
+        document.getElementById('descBadge').style.display = 'inline';
+        document.getElementById('descManualBadge').style.display = 'none';
+    }
+    document.getElementById('fetchThumb').src = thumb;
+    document.getElementById('fetchTitle').textContent = title;
+    document.getElementById('fetchChannel').textContent = ch;
+    document.getElementById('fetchedInfo').classList.add('show');
+    const tBtn = document.getElementById('transcriptBtn');
+    tBtn.classList.add('show');
+    const rapidKey = document.getElementById('rapidApiKey').value.trim();
+    if (rapidKey && rapidKey.length > 20) {
+        tBtn.textContent = '⚡ 대본 자동 추출';
+        tBtn.onclick = fetchTranscriptAuto;
+    } else {
+        tBtn.textContent = '📋 대본 가져오기';
+        tBtn.onclick = toggleTranscriptGuide;
+    }
+}
+
+function showNotice(msg, type) {
+    const el = document.getElementById('fetchNotice');
+    el.textContent = msg;
+    el.className = 'fetch-notice ' + type;
+}
+
+function toggleTranscriptGuide() {
+    document.getElementById('transcriptGuide').classList.toggle('show');
+}
+
+function openYouTubeForTranscript() {
+    const url = document.getElementById('ytUrl').value.trim();
+    const vid = extractVid(url);
+    if (vid) window.open('https://www.youtube.com/watch?v=' + vid, '_blank');
+}
+
+function focusScriptBox() {
+    const el = document.getElementById('descInput');
+    el.focus();
+    el.classList.add('paste-highlight');
+    el.scrollIntoView({ behavior:'smooth', block:'center' });
+    setTimeout(() => el.classList.remove('paste-highlight'), 3500);
+}
+
+// [RapidAPI 대본 자동 추출]
+async function fetchTranscriptAuto() {
+    const url = document.getElementById('ytUrl').value.trim();
+    const vid = extractVid(url);
+    if (!vid) { showNotice('⚠️ 먼저 YouTube URL을 입력해 주세요.', 'err'); return; }
+    const rapidKey = document.getElementById('rapidApiKey').value.trim();
+    if (!rapidKey || rapidKey.length < 20) { toggleTranscriptGuide(); return; }
+    const btn = document.getElementById('transcriptBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ 대본 추출 중...';
+    const guide = document.getElementById('transcriptGuide');
+    guide.classList.add('show');
+    guide.innerHTML = `<div class="tg-title" style="color:#fbbf24">⚡ RapidAPI로 대본을 가져오는 중...</div><div style="font-size:12px;color:var(--muted);margin-top:6px">잠시만 기다려 주세요 (5~15초)</div>`;
+    try {
+        let transcript = null;
+        let usedLang = 'ko';
+        for (const lang of ['ko', 'en']) {
+            try {
+                const r = await fetch(
+                    `https://youtube-transcriptor.p.rapidapi.com/transcript?video_id=${vid}&lang=${lang}`,
+                    { method: 'GET', headers: { 'x-rapidapi-key': rapidKey, 'x-rapidapi-host': 'youtube-transcriptor.p.rapidapi.com' } }
+                );
+                if (!r.ok) {
+                    const errText = await r.text().catch(()=>'');
+                    guide.innerHTML = `<div class="tg-title" style="color:#ef4444">❌ API 오류 (${r.status})</div><div style="font-size:11px;color:#fca5a5;margin-top:6px;word-break:break-all">${r.status === 403 ? '⚠️ RapidAPI 구독이 필요합니다.' : r.status === 401 ? '⚠️ API 키가 올바르지 않습니다.' : errText.slice(0,200)}</div>${r.status === 403 ? '<div style="margin-top:10px"><a href="https://rapidapi.com/nextapi01/api/youtube-transcriptor" target="_blank" style="color:#fbbf24;font-size:12px">👉 무료 구독 페이지 열기</a></div>' : ''}`;
+                    continue;
+                }
+                const data = await r.json();
+                let raw = null;
+                if (Array.isArray(data) && data.length > 0) {
+                    if (data[0].transcriptionAsText) raw = data[0].transcriptionAsText;
+                    else if (data[0].text !== undefined) raw = data.map(s => (s.text||'').trim()).filter(Boolean).join(' ');
+                    else { const firstItem = data[0]; const key = Object.keys(firstItem).find(k => typeof firstItem[k] === 'string' && firstItem[k].length > 10); if (key) raw = data.map(s => (s[key]||'').trim()).filter(Boolean).join(' '); }
+                } else if (data && typeof data === 'object') {
+                    raw = data.transcriptionAsText || data.transcript || data.text || data.content || null;
+                    if (raw && typeof raw !== 'string') raw = JSON.stringify(raw);
+                } else if (typeof data === 'string') { raw = data; }
+                if (raw && String(raw).trim().length > 30) { transcript = String(raw).trim(); usedLang = lang; break; }
+            } catch(e2) { console.warn('lang 시도 실패:', lang, e2); }
+        }
+        if (transcript && transcript.trim().length > 30) {
+            const dEl = document.getElementById('descInput');
+            dEl.value = transcript.trim();
+            dEl.classList.add('auto-filled');
+            document.getElementById('descBadge').style.display = 'inline';
+            document.getElementById('descManualBadge').style.display = 'none';
+            guide.classList.remove('show');
+            guide.innerHTML = '';
+            showNotice(`✅ 대본 자동 추출 완료 (${usedLang === 'ko' ? '한국어' : '영어'} 자막, ${transcript.length.toLocaleString()}자)`, 'ok');
+            dEl.scrollIntoView({ behavior:'smooth', block:'center' });
+        } else {
+            throw new Error('대본 데이터가 비어있습니다');
+        }
+    } catch(e) {
+        console.error('RapidAPI 대본 추출 실패:', e);
+        guide.innerHTML = `<div class="tg-title" style="color:#ef4444">❌ 자동 추출 실패 — 수동으로 복사해 주세요</div><div style="font-size:12px;color:var(--muted);margin-top:4px;margin-bottom:10px">이 영상은 자막이 없거나 API 할당량(월 500회)을 초과했을 수 있습니다.</div><div class="tg-step"><span class="tg-num">1</span><span class="tg-text">아래 버튼으로 <b>유튜브 영상 페이지</b>를 엽니다</span></div><div class="tg-step"><span class="tg-num">2</span><span class="tg-text">영상 제목 아래 <b>...더보기</b> 클릭</span></div><div class="tg-step"><span class="tg-num">3</span><span class="tg-text"><b>스크립트 표시</b> 클릭 → <b>Ctrl+A</b> → <b>Ctrl+C</b></span></div><div class="tg-step"><span class="tg-num">4</span><span class="tg-text">이 페이지로 돌아와 스크립트 칸에 <b>Ctrl+V</b> 붙여넣기</span></div><div class="tg-btn-row"><button class="tg-open" onclick="openYouTubeForTranscript()">유튜브 영상 열기</button><button class="tg-open" style="background:#3b82f6" onclick="focusScriptBox()">스크립트 칸으로 이동</button></div>`;
+        showNotice('⚠️ 대본 자동 추출 실패 — 아래 수동 가이드를 따라 주세요.', 'err');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ 대본 자동 추출';
+    }
+}
+
+// [복사 함수]
+function copyThreadByIndex(idx, btn) {
+    if (!window._threads || !window._threads[idx]) return;
+    navigator.clipboard.writeText(window._threads[idx]).then(function() {
+        btn.textContent = '✓ 복사됨';
+        btn.classList.add('copied');
+        setTimeout(function() { btn.textContent = '복사'; btn.classList.remove('copied'); }, 2000);
+    });
+}
+
+function copyAllThreads() {
+    if (!window._threads || !window._threads.length) return;
+    var allText = '';
+    for (var i = 0; i < window._threads.length; i++) {
+        allText += '[' + (i+1) + '/' + window._threads.length + ']\n' + window._threads[i];
+        if (i < window._threads.length - 1) allText += '\n\n---\n\n';
+    }
+    var btn = document.querySelector('.btn-copy-all');
+    navigator.clipboard.writeText(allText).then(function() {
+        btn.textContent = '✓ 전체 복사됨';
+        btn.classList.add('copied');
+        setTimeout(function() { btn.innerHTML = '📋 전체 복사'; btn.classList.remove('copied'); }, 2000);
+    });
+}
+
+// [진행 단계 표시]
+function setStep(stepNum) {
+    const steps = document.getElementById('progressSteps');
+    steps.style.display = 'flex';
+    for (let i = 1; i <= 3; i++) {
+        const el = document.getElementById('step' + i);
+        if (i < stepNum) el.className = 'progress-step done';
+        else if (i === stepNum) el.className = 'progress-step active';
+        else el.className = 'progress-step';
+    }
+}
+
+function hideSteps() {
+    document.getElementById('progressSteps').style.display = 'none';
+}
+
+function showErr(msg) {
+    const el = document.getElementById('statusBar');
+    el.textContent = msg;
+    el.className = 'status-bar err';
+}
+
+// [공통 OpenAI API 호출 헬퍼 - CORS 에러 처리 포함]
+async function callOpenAI(apiKey, model, messages, maxTokens, temp) {
+    var response;
+    try {
+        response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + apiKey,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: model || 'gpt-4o',
+                max_tokens: maxTokens || 4000,
+                temperature: temp || 0.75,
+                messages: messages
+            })
+        });
+    } catch (networkErr) {
+        console.error('[callOpenAI] 네트워크 에러:', networkErr);
+        throw new Error(
+            'OpenAI API 연결 실패 (CORS/네트워크 오류)\n\n' +
+            '해결 방법:\n' +
+            '1. OpenAI API 키가 유효한지 확인 (platform.openai.com → API Keys)\n' +
+            '2. OpenAI 계정에 크레딧(잔액)이 있는지 확인\n' +
+            '3. 브라우저 확장 프로그램(VPN, 광고차단 등)을 일시 비활성화 후 재시도'
+        );
+    }
+
+    if (!response.ok) {
+        var errMsg = 'OpenAI API 오류 (HTTP ' + response.status + ')';
+        try {
+            var errData = await response.json();
+            errMsg = errData.error?.message || errMsg;
+        } catch(e) {}
+        throw new Error(errMsg);
+    }
+
+    return await response.json();
+}
+
+function showInfo(msg) {
+    const el = document.getElementById('statusBar');
+    el.textContent = msg;
+    el.className = 'status-bar info';
+}
+
+// ========================================
+// 핵심 수정: 2단계 생성 (롱폼 → 스레드 분할)
+// ========================================
+
+async function openaiGenerate(apiKey, title, desc, notes, date) {
+    const hasScript = desc && desc.trim().length > 50;
+    const ctx = `영상 제목: ${title}\n\n영상 스크립트/설명:\n${desc||'없음'}\n\n추가 메모: ${notes||'없음'}`;
+
+    // ===== STEP 1: 롱폼 분석 글 생성 (전문성 강화) =====
+    setStep(1);
+
+    const systemPrompt = `당신은 한국 크립토 투자 전문가로, X(트위터)에 매일 관점 글을 올리는 계정 운영자입니다.
+당신의 글은 팔로워들이 "이 사람 말은 믿을 수 있다"고 느끼는 전문성과 솔직함이 특징입니다.
+
+[절대 규칙]
+- 스크립트에 나온 수치, 통계, 기관명, 퍼센트, 금액은 반드시 그대로 인용할 것. 지어낸 수치 절대 금지.
+- 스크립트에 있는 전문성 있는 데이터(온체인 지표, 기관 리서치, 매크로 수치, 규제 동향, 시장 통계)를 최대한 빠짐없이 포함할 것.
+- 일반인이 평소 알기 어려운 심층 자료(BIS 보고서, IMF 경고, 기관 포지션 데이터, 국채 수요 구조, 파생상품 규모 등)를 반드시 포함할 것.
+- 단순 요약이 아닌 구조적 분석과 메커니즘 설명 필수.
+- 금지 표현: "살펴보겠습니다", "시사하는 바가 큽니다", "주목할 필요가 있습니다" 등 AI 냄새 표현 절대 금지.
+- 포맷: 자연스러운 문장 단위로 작성하되, 짧은 구절마다 줄바꿈하지 말 것. 줄바꿈은 문단 전환이나 강조 포인트에서만 사용. 존칭체(합니다/습니다) 필수.`;
+
+    const userMsg = hasScript
+        ? `[STEP 1] 스크립트 분석 (출력하지 말 것): 핵심 주제, 임팩트 수치, 통계 데이터, 기관명, 전문 용어, 행동 기준을 빠짐없이 파악
+[STEP 2] 전문가 해석: 구조적 원인, 수급/온체인/매크로 관점, 기관 자금 구조, 투자자 행동 방안. 특히 스크립트에 등장하는 구체적 수치($금액, %비율, 시장 규모, 기관 보유량 등)와 전문 기관 리서치 내용은 절대 누락하지 말 것.
+[STEP 3] 전문가 분석 롱폼 글 작성. 도입(질문형), 결론 선제시, 본론(수급/매크로/기관 분석 + 수치 인용), 행동 가이드, 마무리 "존버!" 포함.
+${ctx}`
+        : `크립토 전문가 관점의 X 롱폼 게시글을 작성하세요. 수급/온체인/매크로 분석, 구체적 메커니즘, 행동 가이드 포함. ${ctx}`;
+
+    const d1 = await callOpenAI(apiKey, 'gpt-4o', [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMsg }
+    ], 6000, 0.75);
+    console.log('[openaiGenerate] STEP1 응답 수신');
+    const longformPost = d1.choices[0].message.content.trim();
+    console.log('[openaiGenerate] 롱폼 길이:', longformPost.length, '자');
+
+    // ===== STEP 2: 스레드 분할 =====
+    setStep(2);
+    showInfo('⏳ STEP 2: 스레드 3~5개로 분할 중... (약 15~25초)');
+
+    const threadSystemPrompt = `당신은 X(트위터) 알고리즘 전문가이자 크립토 콘텐츠 전략가입니다.
+아래 롱폼 게시글을 X 스레드(타래) 3~5개로 분할합니다.
+
+[스레드 분할 규칙]
+1번 게시물 (후킹):
+- 결론부터 강렬하게 던져서 호기심을 유발
+- "~라고요?", "~인 거 아시나요?" 같은 도발적 질문이나 충격적 팩트로 시작
+- 마지막에 "(1/N) 👇" 형태로 스레드 안내
+- 관련 해시태그 2~4개 포함 (예: #비트코인 #RWA #경제공부)
+
+2~N-1번 게시물 (본론):
+- 원본 글의 핵심 논리를 순서대로 전개
+- 각 게시물은 하나의 핵심 포인트에 집중
+- 원본의 수치, 통계, 기관명은 절대 누락하지 말 것
+- 각 게시물 끝에 "(N/N)" 표시
+
+마지막 게시물 (마무리):
+- 핵심 메시지를 한 줄로 정리
+- 질문형으로 끝내서 댓글 유도 (예: "여러분은 어떻게 보시나요?")
+- "존버!" 포함
+- "(N/N)" 표시
+
+[포맷 규칙]
+- 자연스러운 문장 단위로 작성. 한 문장이 끝나면 줄바꿈 가능하지만, 짧은 구절마다 줄바꿈하지 말 것
+- 줄바꿈은 문단 전환이나 핵심 강조 포인트에서만 사용 (한 게시물에 줄바꿈 3~5회 이내)
+- 한 줄에 최소 15~40자 정도의 완결된 문장이나 의미 단위를 유지
+- 존칭체 유지
+- 블로그 어투 금지 ("정리드리겠습니다", "조금 더 깊게 들어가 보겠습니다" 등 사용 금지)
+- 이모지는 핵심 포인트 강조용으로만 최소한 사용
+- 프리미엄 사용자이므로 게시물당 최대 500자 이내
+
+[출력 형식]
+반드시 아래 형식으로 출력하세요. 구분자 "---THREAD---"로 각 게시물을 구분합니다:
+---THREAD---
+(1번 게시물 내용)
+---THREAD---
+(2번 게시물 내용)
+---THREAD---
+(3번 게시물 내용)
+...
+
+구분자 외에 다른 메타 텍스트나 설명은 절대 넣지 마세요.`;
+
+    const threadUserMsg = `아래 롱폼 게시글을 X 스레드 3~5개로 분할해주세요:\n\n${longformPost}`;
+
+    const d2 = await callOpenAI(apiKey, 'gpt-4o', [
+        { role: 'system', content: threadSystemPrompt },
+        { role: 'user', content: threadUserMsg }
+    ], 4000, 0.7);
+    console.log('[openaiGenerate] STEP2 응답 수신');
+    const threadRaw = d2.choices[0].message.content.trim();
+    console.log('[openaiGenerate] 스레드 원본 길이:', threadRaw.length);
+
+    // 구분자로 분할 (다양한 형태 대응)
+    var threads;
+    if (threadRaw.includes('---THREAD---')) {
+        threads = threadRaw.split('---THREAD---').map(function(t) { return t.trim(); }).filter(function(t) { return t.length > 0; });
+    } else if (threadRaw.includes('---')) {
+        threads = threadRaw.split('---').map(function(t) { return t.trim(); }).filter(function(t) { return t.length > 30; });
+    } else {
+        // 구분자 없으면 전체를 하나의 스레드로
+        threads = [threadRaw];
+    }
+    console.log('[openaiGenerate] 파싱된 스레드 수:', threads.length);
+
+    // ===== 이미지 프롬프트 (전체 내용 기반 1장) =====
+    const imgSysPrompt = `You generate Stable Diffusion / DALL-E image prompts in English only. Output the prompt text only, no explanation.`;
+    const imgUserPrompt = `Based on this Korean crypto analysis thread, write a Ghibli-style illustration prompt in English. The scene should feature a Korean father and his 9-month-old baby in a warm, cozy setting with subtle crypto/finance visual elements that match the topic. IMPORTANT: The father must be East Asian / Korean — black hair, Korean facial features. Keep it artistic and metaphorical, not literal charts or graphs.\n\nThread content:\n${threads[0]}\n${threads[1] || ''}`;
+
+    const d3 = await callOpenAI(apiKey, 'gpt-4o-mini', [
+        { role: 'system', content: imgSysPrompt },
+        { role: 'user', content: imgUserPrompt }
+    ], 700, 0.7);
+
+    return {
+        threads,
+        imgPrompt: d3.choices[0].message.content.trim()
+    };
+}
+
+// [템플릿 생성]
+function templateGenerate(title, desc, notes, date) {
+    const threads = [
+        `[오늘의 크립토 관점 ${date}]\n\n요즘 시장 보시면 많이 헷갈리실 겁니다.\n\n하지만 큰 그림에서 보면\n방향은 하나입니다.\n\n왜 그런지 풀어드립니다. (1/3) 👇\n\n#비트코인 #크립토`,
+        `핵심은 기관 자금의 흐름입니다.\n\nETF 승인 이후\n기관 자금이 본격적으로 유입되고 있고\n이건 단기 이벤트가 아닙니다.\n\n구조적 변화입니다. (2/3)`,
+        `결국 질문을 바꾸셔야 합니다.\n\n"코인이 오를까?"가 아니라\n"이 흐름 안에서 나는 어디에 있는가?"\n\n여러분은 어떻게 보시나요?\n댓글로 의견 나눠주세요!\n\n존버! (3/3)`
+    ];
+    const imgPrompt = buildImgPrompt(threads.join(' '), null);
+    return { threads, imgPrompt };
+}
+
+// [이미지 프롬프트]
+function buildImgPrompt(post, fallbackWindowKw) {
+    return `studio ghibli anime style, hand-drawn 2D animation cel, watercolor painted background, a warm scene of a father and 9-month-old baby sitting together, looking at a glowing screen showing cryptocurrency charts, soft golden lighting, cozy room atmosphere, vintage Japanese anime aesthetic`;
+}
+
+// [스레드 출력 표시]
+function showOutput(threads, imgPrompt, mode) {
+    window._threads = threads;
+    window._lastImgPromptHint = imgPrompt;
+
+    const container = document.getElementById('threadContainer');
+    container.innerHTML = '';
+
+    // 헤더
+    const header = document.createElement('div');
+    header.className = 'thread-header';
+    header.innerHTML = `
+        <h2>🧵 X 스레드 <span class="thread-count-badge">${threads.length}개 게시물</span>
+        <span id="modeBadge" class="mode-badge ${mode === 'ai' ? 'mode-ai' : 'mode-tpl'}">${mode === 'ai' ? 'AI 생성' : '템플릿'}</span></h2>
+        <button class="btn-copy-all" onclick="copyAllThreads()">📋 전체 복사</button>
+    `;
+    container.appendChild(header);
+
+    // 각 스레드 카드
+    threads.forEach(function(thread, i) {
+        if (i > 0) {
+            var conn = document.createElement('div');
+            conn.className = 'thread-connector';
+            container.appendChild(conn);
+        }
+
+        var card = document.createElement('div');
+        card.className = 'thread-card';
+
+        var labelClass = i === 0 ? 'label-hook' : i === threads.length - 1 ? 'label-close' : 'label-body';
+        var labelText = i === 0 ? '🎯 후킹' : i === threads.length - 1 ? '💬 마무리' : '📝 본론 ' + i;
+
+        // 안전한 DOM 생성 (innerHTML 백틱 충돌 방지)
+        var headDiv = document.createElement('div');
+        headDiv.className = 'thread-card-head';
+
+        var numSpan = document.createElement('span');
+        numSpan.className = 'thread-num';
+        numSpan.innerHTML = (i + 1) + '/' + threads.length + ' <span class="thread-label ' + labelClass + '">' + labelText + '</span>';
+
+        var copyBtn = document.createElement('button');
+        copyBtn.className = 'btn-copy-thread';
+        copyBtn.textContent = '복사';
+        copyBtn.setAttribute('data-idx', i);
+        copyBtn.onclick = function() { copyThreadByIndex(parseInt(this.getAttribute('data-idx')), this); };
+
+        headDiv.appendChild(numSpan);
+        headDiv.appendChild(copyBtn);
+
+        var bodyDiv = document.createElement('div');
+        bodyDiv.className = 'thread-card-body';
+        bodyDiv.textContent = thread;
+
+        var metaDiv = document.createElement('div');
+        metaDiv.className = 'thread-card-meta';
+        metaDiv.textContent = thread.length + '자';
+
+        card.appendChild(headDiv);
+        card.appendChild(bodyDiv);
+        card.appendChild(metaDiv);
+        container.appendChild(card);
+    });
+
+    document.getElementById('imgResult').style.display = 'none';
+    document.getElementById('imgLoading').style.display = 'none';
+    document.getElementById('xGuide').classList.remove('show');
+    document.getElementById('outputSection').style.display = 'block';
+    document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+
+    const refineBox = document.getElementById('refineBox');
+    refineBox.style.display = mode === 'ai' ? 'block' : 'none';
+    document.getElementById('refineInput').value = '';
+}
+
+// [재작성]
+async function refinePost() {
+    const feedback = document.getElementById('refineInput').value.trim();
+    if (!feedback) { document.getElementById('refineInput').focus(); return; }
+    if (!window._threads || !window._threads.length) return;
+    const oaiKey = document.getElementById('openaiApiKey').value.trim();
+    if (!oaiKey.startsWith('sk-')) { alert('OpenAI API 키를 확인해 주세요.'); return; }
+
+    const btn = document.getElementById('refineBtn');
+    const spinner = document.getElementById('refineSpinner');
+    const btnTxt = document.getElementById('refineBtnTxt');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    btnTxt.textContent = '수정 중...';
+
+    try {
+        const currentThreads = window._threads.map((t, i) => `[${i+1}/${window._threads.length}]\n${t}`).join('\n\n---THREAD---\n\n');
+
+        const systemPrompt = `당신은 한국 크립토 X(트위터) 전문 계정 운영자입니다. 기존 스레드를 사용자의 요청에 맞게 수정합니다.
+출력 형식: 반드시 ---THREAD--- 구분자로 각 게시물을 구분하세요. 구분자 외 메타 텍스트 금지.
+1번은 후킹(해시태그 포함), 마지막은 질문형 마무리 + "존버!" 유지.`;
+
+        const userMsg = `아래 스레드를 다음 요청에 맞게 수정: ${feedback}\n\n${currentThreads}`;
+
+        const data = await callOpenAI(oaiKey, 'gpt-4o', [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMsg }
+        ], 4000, 0.7);
+        const refined = data.choices[0].message.content.trim();
+        const newThreads = refined.split('---THREAD---').map(t => t.trim()).filter(t => t.length > 0);
+
+        if (newThreads.length > 0) {
+            showOutput(newThreads, window._lastImgPromptHint, 'ai');
+        }
+        document.getElementById('refineInput').value = '';
+    } catch(e) {
+        alert('❌ ' + e.message);
+    } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnTxt.textContent = '재작성';
+    }
+}
+
+// [생성 진입점]
+async function generate() {
+    console.log('[generate] 시작');
+    var title = document.getElementById('titleInput').value.trim();
+    var desc = document.getElementById('descInput').value.trim();
+    var notes = document.getElementById('extraNotes').value.trim();
+    var date = document.getElementById('dateInput').value;
+    var oaiKey = document.getElementById('openaiApiKey').value.trim();
+
+    if (!title && !desc) {
+        showErr('⚠️ 영상 제목 또는 스크립트를 입력해 주세요.');
+        return;
+    }
+
+    document.getElementById('statusBar').style.display = 'none';
+    setGenerating(true);
+    showInfo('⏳ 생성을 시작합니다...');
+
+    try {
+        var threads, imgPrompt, mode;
+        if (oaiKey.startsWith('sk-') && oaiKey.length > 20) {
+            console.log('[generate] AI 모드 - OpenAI 호출 시작');
+            showInfo('⏳ STEP 1: GPT-4o로 전문가 분석글 생성 중... (약 20~40초)');
+            var r = await openaiGenerate(oaiKey, title, desc, notes, date);
+            threads = r.threads;
+            imgPrompt = r.imgPrompt;
+            mode = 'ai';
+            console.log('[generate] 스레드 생성 완료:', threads.length, '개');
+        } else {
+            console.log('[generate] 템플릿 모드');
+            var r = templateGenerate(title, desc, notes, date);
+            threads = r.threads;
+            imgPrompt = r.imgPrompt;
+            mode = 'template';
+        }
+
+        if (!threads || threads.length === 0) {
+            throw new Error('스레드 생성 결과가 비어있습니다. 다시 시도해 주세요.');
+        }
+
+        document.getElementById('statusBar').style.display = 'none';
+        showOutput(threads, imgPrompt, mode);
+        console.log('[generate] showOutput 완료');
+
+        // 이미지 자동 생성
+        var goOk = document.getElementById('googleApiKey').value.trim().length > 20;
+        var oaOk2 = document.getElementById('openaiApiKey').value.trim().startsWith('sk-');
+        if (goOk || oaOk2) {
+            setStep(3);
+            showInfo('⏳ STEP 3: 지브리 이미지 생성 중... (약 15~30초)');
+            await generateImage();
+        }
+        hideSteps();
+        document.getElementById('statusBar').style.display = 'none';
+    } catch(e) {
+        console.error('[generate] 에러:', e);
+        showErr('❌ 에러: ' + (e.message || String(e)));
+        hideSteps();
+    } finally {
+        setGenerating(false);
+    }
+}
+
+function setGenerating(on) {
+    document.getElementById('generateBtn').disabled = on;
+    document.getElementById('spinner').style.display = on ? 'block' : 'none';
+    document.getElementById('btnTxt').textContent = on ? '생성 중...' : (
+        (document.getElementById('googleApiKey').value.trim().length > 20 || document.getElementById('openaiApiKey').value.trim().startsWith('sk-'))
+            ? '🧵 스레드 + 지브리 이미지 생성하기'
+            : '🧵 스레드 생성하기'
+    );
+}
+
+// [이미지 생성]
+async function generateImage() {
+    const goKey = document.getElementById('googleApiKey').value.trim();
+    const oaKey = document.getElementById('openaiApiKey').value.trim();
+    const useGo = goKey.startsWith('AIza') && goKey.length > 20;
+    const useOa = oaKey.startsWith('sk-') && oaKey.length > 20;
+    if (!useGo && !useOa) {
+        alert('Google AI Studio 키 또는 OpenAI API 키를 입력해 주세요.');
+        return;
+    }
+    const post = (window._threads || []).join('\n');
+    const title = document.getElementById('titleInput').value.trim();
+    const prompt = window._lastImgPromptHint || buildImgPrompt(post, null);
+
+    const prevErr = document.getElementById('imgErr');
+    if (prevErr) prevErr.style.display = 'none';
+    document.getElementById('imgGenBtn').disabled = true;
+    document.getElementById('imgSpinner').style.display = 'block';
+    document.getElementById('imgBtnTxt').textContent = useGo ? 'Gemini Image 생성 중...' : 'DALL-E 3 생성 중...';
+    document.getElementById('imgLoading').style.display = 'block';
+    document.getElementById('imgResult').style.display = 'none';
+
+    try {
+        let result = null;
+        if (useGo) {
+            try { result = await genGoogle(goKey, prompt); } catch(e) {
+                console.warn('Google 이미지 실패:', e);
+                if (useOa) result = await genDalle(oaKey, prompt);
+                else throw e;
+            }
+        }
+        if (!result && useOa) result = await genDalle(oaKey, prompt);
+        if (!result) throw new Error('이미지 생성 실패');
+
+        document.getElementById('generatedImg').src = result.url;
+        document.getElementById('downloadBtn').href = result.url;
+        document.getElementById('downloadBtn').download = `crypto_ghibli_${Date.now()}.png`;
+        document.getElementById('modelTag').textContent = `생성 모델: ${result.model}`;
+        document.getElementById('imgResult').style.display = 'flex';
+        document.getElementById('imgLoading').style.display = 'none';
+        document.getElementById('xGuide').classList.add('show');
+    } catch(e) {
+        document.getElementById('imgLoading').innerHTML = `<div style="color:#fca5a5">❌ ${e.message}</div>`;
+    } finally {
+        document.getElementById('imgGenBtn').disabled = false;
+        document.getElementById('imgSpinner').style.display = 'none';
+        const lbl = useGo && useOa ? 'Gemini → DALL-E 자동 폴백' : useGo ? 'Gemini Image' : 'DALL-E 3';
+        document.getElementById('imgBtnTxt').textContent = `🖼 ${lbl} — 이미지 생성하기`;
+    }
+}
+
+async function genGoogle(key, prompt) {
+    var r;
+    try {
+        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=' + key, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            })
+        });
+    } catch (networkErr) {
+        throw new Error('Google API 연결 실패 (네트워크 오류)');
+    }
+    if (!r.ok) {
+        var errMsg = 'Google API 오류: ' + r.status;
+        try { var ed = await r.json(); errMsg = ed.error?.message || errMsg; } catch(e) {}
+        throw new Error(errMsg);
+    }
+    const d = await r.json();
+    const parts = d.candidates?.[0]?.content?.parts || [];
+    for (const p of parts) {
+        if (p.inlineData) {
+            const url = 'data:' + p.inlineData.mimeType + ';base64,' + p.inlineData.data;
+            return { url: url, model: 'Gemini Image' };
+        }
+    }
+    throw new Error('이미지가 생성되지 않았습니다');
+}
+
+async function genDalle(key, prompt) {
+    var r;
+    try {
+        r = await fetch('https://api.openai.com/v1/images/generations', {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + key,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: 'dall-e-3',
+                prompt: prompt,
+                n: 1,
+                size: '1024x1024',
+                quality: 'standard'
+            })
+        });
+    } catch (networkErr) {
+        throw new Error('DALL-E API 연결 실패 (네트워크 오류)');
+    }
+    if (!r.ok) {
+        var errMsg = 'DALL-E API 오류: ' + r.status;
+        try { var ed = await r.json(); errMsg = ed.error?.message || errMsg; } catch(e) {}
+        throw new Error(errMsg);
+    }
+    const d = await r.json();
+    return { url: d.data[0].url, model: 'DALL-E 3' };
+}
+
+// [X 포스팅]
+function postToX() {
+    if (window._threads && window._threads.length > 0) {
+        navigator.clipboard.writeText(window._threads[0]);
+    }
+    window.open('https://twitter.com/intent/tweet', '_blank');
+    document.getElementById('xGuide').classList.add('show');
+}
+
+function openXWindow() {
+    if (window._threads && window._threads.length > 0) {
+        navigator.clipboard.writeText(window._threads[0]);
+        const toast = document.getElementById('xToast');
+        toast.textContent = '✓ 1번 게시물이 클립보드에 복사됨!';
+        toast.style.display = 'inline';
+        setTimeout(() => toast.style.display = 'none', 3000);
+    }
+    window.open('https://twitter.com/intent/tweet', '_blank');
+}
+
+// [초기화]
+(function init() {
+    const now = new Date();
+    document.getElementById('dateInput').value = `${now.getMonth()+1}/${now.getDate()}(${DAYS[now.getDay()]})`;
+    const keys = ['ytApiKey','openaiApiKey','googleApiKey','rapidApiKey'];
+    keys.forEach(id => {
+        const v = localStorage.getItem(id);
+        if (v) document.getElementById(id).value = v;
+    });
+    checkYtKey();
+    checkOaiKey();
+    checkGoKey();
+    checkRapidKey();
+    const savedCount = updateKeysBadge();
+    if (savedCount > 0) {
+        keysOpen = false;
+        document.getElementById('keysBody').classList.remove('open');
+        document.getElementById('keysArrow').classList.remove('open');
+    } else {
+        keysOpen = true;
+        document.getElementById('keysBody').classList.add('open');
+        document.getElementById('keysArrow').classList.add('open');
+    }
+    document.getElementById('ytUrl').addEventListener('paste', e => {
+        setTimeout(() => {
+            const url = document.getElementById('ytUrl').value.trim();
+            if (url.includes('youtube.com') || url.includes('youtu.be')) fetchVideo();
+        }, 120);
+    });
+})();
+
+// PWA Service Worker 등록
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(function(reg) {
+        console.log('[PWA] Service Worker 등록 완료:', reg.scope);
+    }).catch(function(err) {
+        console.warn('[PWA] Service Worker 등록 실패:', err);
+    });
+}
+</script>
+</body>
+</html>
